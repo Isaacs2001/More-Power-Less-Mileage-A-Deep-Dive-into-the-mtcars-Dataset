@@ -1,0 +1,81 @@
+# Load mtcars (it's built-in)
+data(mtcars)
+
+# View the first few rows
+head(mtcars)
+
+# Get the structure of the data
+str(mtcars)
+
+# Get summary statistics
+summary(mtcars)
+
+# Check column names
+colnames(mtcars)
+
+# Convert rownames to a column
+mtcars$car <- rownames(mtcars)
+
+# Move 'car' to the front
+mtcars <- mtcars[, c(ncol(mtcars), 1:(ncol(mtcars)-1))]
+
+# View updated data
+head(mtcars)
+
+# Average miles per gallon (mpg)
+mean(mtcars$mpg)
+
+# Maximum horsepower
+max(mtcars$hp)
+
+# Correlation between horsepower and mpg
+cor(mtcars$hp, mtcars$mpg)
+
+# Install if not already
+install.packages("dplyr")
+library(dplyr)
+
+# Group by number of cylinders and calculate average mpg
+mtcars %>%
+  group_by(cyl) %>%
+  summarise(avg_mpg = mean(mpg),
+            avg_hp = mean(hp),
+            count = n())
+
+hist(mtcars$mpg, main = "Histogram of MPG", xlab = "Miles Per Gallon", col = "lightblue")
+
+plot(mtcars$hp, mtcars$mpg,
+     main = "Horsepower vs MPG",
+     xlab = "Horsepower",
+     ylab = "Miles Per Gallon",
+     pch = 19, col = "red")
+
+boxplot(mpg ~ cyl, data = mtcars,
+        main = "MPG by Cylinder Count",
+        xlab = "Cylinders",
+        ylab = "Miles Per Gallon",
+        col = "orange")
+
+# Fit linear model
+model <- lm(mpg ~ hp, data = mtcars)
+
+# View model summary
+summary(model)
+
+# Plot with regression line
+plot(mtcars$hp, mtcars$mpg, main = "Regression: MPG ~ HP",
+     xlab = "Horsepower", ylab = "Miles Per Gallon", pch = 19, col = "blue")
+abline(model, col = "red", lwd = 2)
+
+# Save last plot to file
+png("hp_vs_mpg_plot.png")
+plot(mtcars$hp, mtcars$mpg, main = "Regression: MPG ~ HP",
+     xlab = "Horsepower", ylab = "Miles Per Gallon", pch = 19, col = "blue")
+abline(model, col = "red", lwd = 2)
+dev.off()
+
+summary_table <- mtcars %>%
+  group_by(cyl) %>%
+  summarise(avg_mpg = mean(mpg), count = n())
+
+write.csv(summary_table, "mtcars_summary.csv", row.names = FALSE)
